@@ -50,9 +50,9 @@
   <p class="sub">Modeling two specific whitepaper mechanics: the asymmetric issuance multiplier (slow climb, immediate cut) and the quadratic exit fee curve.</p>
 
   <div class="btns">
-    <button id="btnIn" class="active">sustained inflow</button>
-    <button id="btnOut">sustained outflow</button>
-    <button id="btnMix">mixed / choppy</button>
+    <button id="btnIn" class="active" aria-pressed="true">sustained inflow</button>
+    <button id="btnOut" aria-pressed="false">sustained outflow</button>
+    <button id="btnMix" aria-pressed="false">mixed / choppy</button>
   </div>
 
   <p class="chart-label">Issuance multiplier over 24 epochs</p>
@@ -94,6 +94,8 @@ function multSeries() {
   return { labels: labels, vals: vals };
 }
 function renderMult() {
+  // Without the chart library (blocked CDN, offline) keep the fee calculator working.
+  if (typeof Chart === 'undefined') return;
   var d = multSeries();
   var muted = '#898781';
   if (mc) mc.destroy();
@@ -119,8 +121,12 @@ function renderFee() {
 }
 function setPattern(p, btn) {
   pattern = p;
-  document.querySelectorAll('.btns button').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.btns button').forEach(function(b){
+    b.classList.remove('active');
+    b.setAttribute('aria-pressed', 'false');
+  });
   btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
   renderMult();
 }
 document.getElementById('btnIn').addEventListener('click', function(){ setPattern('in', this); });
